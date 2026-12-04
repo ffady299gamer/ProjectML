@@ -188,11 +188,3 @@ Open Jupyter Notebook and navigate to the corresponding project folders.
 streamlit run gui/app.py
 ```
 
-## Final Note
-
-This project is a learning experience that gives us the opportunity to work with different types of data, experiment with machine learning algorithms, and understand the complete process of building and evaluating machine learning models.
-
-We believe that working with numerical data, images, and both English and Arabic text gives us a better understanding of how machine learning can be used in different real-world applications.
-
----
-
