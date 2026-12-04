@@ -158,33 +158,3 @@ Machine-Learning-Project/
 └── README.md
 ```
 
-## Running the Project
-
-**1. Clone the repository**
-
-```bash
-git clone YOUR_REPOSITORY_LINK
-```
-
-**2. Open the project folder**
-
-```bash
-cd Machine-Learning-Project
-```
-
-**3. Install the required libraries**
-
-```bash
-pip install -r requirements.txt
-```
-
-**4. Run the notebooks**
-
-Open Jupyter Notebook and navigate to the corresponding project folders.
-
-**5. Run the GUI**
-
-```bash
-streamlit run gui/app.py
-```
-
