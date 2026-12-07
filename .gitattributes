@@ -1,0 +1,1 @@
+data/text/arabic-dataset/Sanad-AlKhaleej.csv filter=lfs diff=lfs merge=lfs -text
