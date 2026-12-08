@@ -1,74 +1,151 @@
-SMS Spam Collection v.1
--------------------------
+# Text Classification Projects
 
-1. DESCRIPTION
---------------
+This file covers two text datasets. The first is my Arabic news project, where I trained and tested the models. The second is the SMS Spam Collection, a public English dataset made by other researchers, so I describe it and give them credit.
 
-The SMS Spam Collection v.1 (hereafter the corpus) is a set of SMS tagged messages that have been collected for SMS Spam research. It contains one set of SMS messages in English of 5,574 messages, tagged acording being ham (legitimate) or spam. 
+---
 
-1.1. Compilation
-----------------
+# Part 1: Arabic News Classification
 
-This corpus has been collected from free or free for research sources at the Web:
+## What it is
 
-- A collection of between 425 SMS spam messages extracted manually from the Grumbletext Web site. This is a UK forum in which cell phone users make public claims about SMS spam messages, most of them without reporting the very spam message received. The identification of the text of spam messages in the claims is a very hard and time-consuming task, and it involved carefully scanning hundreds of web pages. The Grumbletext Web site is: http://www.grumbletext.co.uk/
-- A list of 450 SMS ham messages collected from Caroline Tag's PhD Theses available at http://etheses.bham.ac.uk/253/1/Tagg09PhD.pdf
-- A subset of 3,375 SMS ham messages of the NUS SMS Corpus (NSC), which is a corpus of about 10,000 legitimate messages collected for research at the Department of Computer Science at the National University of Singapore. The messages largely originate from Singaporeans and mostly from students attending the University. These messages were collected from volunteers who were made aware that their contributions were going to be made publicly available. The NUS SMS Corpus is avalaible at: http://www.comp.nus.edu.sg/~rpnlpir/downloads/corpora/smsCorpus/
-- The amount of 1,002 SMS ham messages and 322 spam messages extracted from the SMS Spam Corpus v.0.1 Big created by José María Gómez Hidalgo and public available at: http://www.esp.uem.es/jmgomez/smsspamcorpus/
+I built a model that reads an Arabic news article and tells which topic it is about. I turned the text into numbers with TF-IDF and trained two models on it: Logistic Regression and Linear SVM.
 
+## The data
 
-1.2. Statistics
----------------
+I used the [Sanad-AlKhaleej](https://www.kaggle.com/datasets/haithemhermessi/sanad-dataset) dataset from Kaggle. It came in many folders, so I put all the articles in one CSV file called `Sanad-AlKhaleej.csv` with two columns: `text` (the article) and `category` (the label).
 
-There is one collection:
+- 45,500 articles, exactly 6,500 in each category
+- 7 categories: Culture, Finance, Medical, Politics, Religion, Sports and Tech
+- I found 15 repeated articles and removed them, so 45,485 were left
 
-- The SMS Spam Collection v.1 (text file: smsspamcollection) has a total of 4,827 SMS legitimate messages (86.6%) and a total of 747 (13.4%) spam messages.
+## What I did
 
+1. I loaded the data and checked for missing values and duplicates.
+2. I cleaned the text. I removed links, emails, diacritics, Tatweel, punctuation, numbers and Arabic stopwords. I also made the different forms of the same Arabic letter look the same, and made English letters lowercase.
+3. I split the data into 70% train, 15% validation and 15% test, with the same category balance in each part.
+4. I tried different TF-IDF settings and picked the best one using the validation data.
+5. I tried different values of C for both models and picked them using the validation data too.
+6. I compared train and validation accuracy to check for overfitting.
+7. I used the test data only one time at the end.
+8. I saved the models and tried them on new sentences.
 
-1.3. Format
------------
+| Setting I ended up with | Value                         |
+| ----------------------- | ----------------------------- |
+| TF-IDF                  | single words, 50,000 features |
+| Logistic Regression     | C = 10                        |
+| Linear SVM              | C = 1                         |
 
-The files contain one message per line. Each line is composed by two columns: one with label (ham or spam) and other with the raw text. Here are some examples:
+## Results
 
+| Model               | Accuracy | Precision | Recall | F1-score |
+| ------------------- | -------- | --------- | ------ | -------- |
+| Logistic Regression | 0.9805   | 0.9805    | 0.9805 | 0.9805   |
+| Linear SVM          | 0.9824   | 0.9824    | 0.9824 | 0.9824   |
+
+The Linear SVM won, but only by about 13 articles out of 6,823, so honestly the two models are almost the same.
+
+**Overfitting:** Training accuracy is about 99.9% and validation accuracy is about 98%, a gap of about 2 points. So the models overfit a little. The test accuracy is almost the same as the validation accuracy, so they still work well on articles they have never seen.
+
+**Mistakes:** The models mix up Religion and Culture the most, then Tech and Medical. Sports was the easiest category, with an F1-score of about 0.995.
+
+## Files
+
+| File                      | What it is                                          |
+| ------------------------- | --------------------------------------------------- |
+| `Arabic-Text-Model.ipynb` | The full notebook                                   |
+| `Sanad-AlKhaleej.csv`     | The dataset (not included, download it from Kaggle) |
+| `tfidf_vectorizer.joblib` | The saved TF-IDF vectorizer                         |
+| `logreg.joblib`           | The saved Logistic Regression model                 |
+| `linear_svm.joblib`       | The saved Linear SVM model                          |
+
+## How to run it
+
+Install the libraries:
+
+```
+pip install pandas scikit-learn nltk matplotlib joblib
+```
+
+Put `Sanad-AlKhaleej.csv` in the same folder as the notebook and run the cells in order. The NLTK stopwords are downloaded by the code, so you need internet the first time.
+
+## Trying it on new text
+
+At the end of the notebook there is a function called `predict_text`. You give it an Arabic sentence, it cleans it the same way as the training data, and both models print their prediction. If the text has no known words, like `12345 !!!`, it tells you it cannot predict.
+
+## Limits
+
+- All the articles come from one newspaper, and the topics are easy to tell apart by their words, so the results could be lower on harder data.
+- I did not use stemming. Arabic stemmers are slow and often cut words in the wrong place, and the accuracy was already about 98% without it.
+- I tried word pairs too, but they did not beat single words on the validation data, so I kept single words.
+
+## Credits
+
+The data belongs to the creators of the Sanad dataset. Check the Kaggle page for its license before you reuse it.
+
+---
+
+# Part 2: SMS Spam Collection
+
+This part describes a dataset that was made by other researchers. It is not my work.
+
+## What it is
+
+The SMS Spam Collection v.1 (called "the corpus" here) is a set of SMS messages collected for spam research. It has 5,574 English messages, and each one is tagged as either ham (a normal message) or spam.
+
+## Where the messages came from
+
+The corpus was put together from free sources on the web that can be used for research:
+
+- **425 spam messages** picked out by hand from the Grumbletext website, a UK forum where people complain about spam texts. Most people do not copy the spam message itself, so finding the spam text inside the complaints was slow work and meant going through hundreds of pages. Website: http://www.grumbletext.co.uk/
+- **450 ham messages** from Caroline Tagg's PhD thesis: http://etheses.bham.ac.uk/253/1/Tagg09PhD.pdf
+- **3,375 ham messages** from the NUS SMS Corpus (NSC), a collection of about 10,000 normal messages gathered at the Department of Computer Science, National University of Singapore. Most come from Singaporeans, mainly university students, and the volunteers knew their messages would be made public: http://www.comp.nus.edu.sg/~rpnlpir/downloads/corpora/smsCorpus/
+- **1,002 ham messages and 322 spam messages** from the SMS Spam Corpus v.0.1 Big, made by JosÃ© MarÃ­a GÃ³mez Hidalgo: http://www.esp.uem.es/jmgomez/smsspamcorpus/
+
+## Statistics
+
+There is one collection, the text file `smsspamcollection`:
+
+- 4,827 ham messages (86.6%)
+- 747 spam messages (13.4%)
+
+## Format
+
+Each line is one message with two columns: the label (`ham` or `spam`) and the raw text. The messages are not sorted by date. For example:
+
+```
 ham   What you doing?how are you?
 ham   Ok lar... Joking wif u oni...
 ham   dun say so early hor... U c already then say...
 ham   MY NO. IN LUTON 0125698789 RING ME IF UR AROUND! H*
 ham   Siva is in hostel aha:-.
 ham   Cos i was out shopping wif darren jus now n i called him 2 ask wat present he wan lor. Then he started guessing who i was wif n he finally guessed darren lor.
-spam   FreeMsg: Txt: CALL to No: 86888 & claim your reward of 3 hours talk time to use from your phone now! ubscribe6GBP/ mnth inc 3hrs 16 stop?txtStop
-spam   Sunshine Quiz! Win a super Sony DVD recorder if you canname the capital of Australia? Text MQUIZ to 82277. B
-spam   URGENT! Your Mobile No 07808726822 was awarded a L2,000 Bonus Caller Prize on 02/09/03! This is our 2nd attempt to contact YOU! Call 0871-872-9758 BOX95QU
+spam  FreeMsg: Txt: CALL to No: 86888 & claim your reward of 3 hours talk time to use from your phone now! ubscribe6GBP/ mnth inc 3hrs 16 stop?txtStop
+spam  Sunshine Quiz! Win a super Sony DVD recorder if you canname the capital of Australia? Text MQUIZ to 82277. B
+spam  URGENT! Your Mobile No 07808726822 was awarded a L2,000 Bonus Caller Prize on 02/09/03! This is our 2nd attempt to contact YOU! Call 0871-872-9758 BOX95QU
+```
 
-Note: messages are not chronologically sorted.
+## Usage
 
+The authors wrote a full study of this corpus with statistics and baseline results for several machine learning methods. When the dataset README was written, the paper was still under review:
 
-2. USAGE
---------
+[1] Almeida, T.A., GÃ³mez Hidalgo, J.M., Yamakami, A. Contributions to the study of SMS Spam Filtering: New Collection and Results. Proceedings of the 2011 ACM Symposium on Document Engineering (ACM DOCENG'11), Mountain View, CA, USA, 2011. (Under review)
 
-We offer a comprehensive study of this corpus in the following paper that is under review. This work presents a number of statistics, studies and baseline results for several machine learning methods.
+## About
 
-[1] Almeida, T.A., Gómez Hidalgo, J.M., Yamakami, A. Contributions to the study of SMS Spam Filtering: New Collection and Results. Proceedings of the 2011 ACM Symposium on Document Engineering (ACM DOCENG'11), Mountain View, CA, USA, 2011. (Under review)
+The corpus was collected by Tiago Agostinho de Almeida (http://www.dt.fee.unicamp.br/~tiago) and JosÃ© MarÃ­a GÃ³mez Hidalgo (http://www.esp.uem.es/jmgomez).
 
+Many thanks to Dr. Min-Yen Kan (http://www.comp.nus.edu.sg/~kanmy/) and his team for sharing the NUS SMS Corpus. He is now collecting a bigger SMS corpus at: http://wing.comp.nus.edu.sg:8080/SMSCorpus/
 
-3. ABOUT
---------
+## License and disclaimer
 
-The corpus has been collected by Tiago Agostinho de Almeida (http://www.dt.fee.unicamp.br/~tiago) and José María Gómez Hidalgo (http://www.esp.uem.es/jmgomez).
+The authors would be happy if you:
 
-We would like to thank Dr. Min-Yen Kan (http://www.comp.nus.edu.sg/~kanmy/) and his team for making the NUS SMS Corpus available. See: http://www.comp.nus.edu.sg/~rpnlpir/downloads/corpora/smsCorpus/. He is currently collecting a bigger SMS corpus at: http://wing.comp.nus.edu.sg:8080/SMSCorpus/
+- cite the paper above and the web page http://www.dt.fee.unicamp.br/~tiago/smsspamcollection/ in your papers and research, and
+- send a message to tiago@dt.fee.unicamp.br if you use the corpus.
 
-4. LICENSE/DISCLAIMER
----------------------
+The SMS Spam Collection v.1 is free and has no limits, except for these (the authors' original wording):
 
-We would appreciate if:
-
-- In case you find this corpus useful, please make a reference to previous paper and the web page: http://www.dt.fee.unicamp.br/~tiago/smsspamcollection/ in your papers, research, etc.
-- Send us a message to tiago@dt.fee.unicamp.br in case you make use of the corpus.
-
-The SMS Spam Collection v.1 is provided for free and with no limitations excepting:
-
-1. Tiago Agostinho de Almeida and José María Gómez Hidalgo hold the copyrigth (c) for the SMS Spam Collection v.1.
+1. Tiago Agostinho de Almeida and JosÃ© MarÃ­a GÃ³mez Hidalgo hold the copyright (c) for the SMS Spam Collection v.1.
 
 2. No Warranty/Use At Your Risk. THE CORPUS IS MADE AT NO CHARGE. ACCORDINGLY, THE CORPUS IS PROVIDED `AS IS,' WITHOUT WARRANTY OF ANY KIND, INCLUDING WITHOUT LIMITATION THE WARRANTIES THAT THEY ARE MERCHANTABLE, FIT FOR A PARTICULAR PURPOSE OR NON-INFRINGING. YOU ARE SOLELY RESPONSIBLE FOR YOUR USE, DISTRIBUTION, MODIFICATION, REPRODUCTION AND PUBLICATION OF THE CORPUS AND ANY DERIVATIVE WORKS THEREOF BY YOU AND ANY OF YOUR SUBLICENSEES (COLLECTIVELY, `YOUR CORPUS USE'). THE ENTIRE RISK AS TO YOUR CORPUS USE IS BORNE BY YOU. YOU AGREE TO INDEMNIFY AND HOLD THE COPYRIGHT HOLDERS, AND THEIR AFFILIATES HARMLESS FROM ANY CLAIMS ARISING FROM OR RELATING TO YOUR CORPUS USE.
 
