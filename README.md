@@ -53,26 +53,75 @@ Our objective is to build a model that can recognize unwanted messages and disti
 - F1-Score
 - Confusion Matrix
 
-### 3. Algerian Arabic Sentiment Analysis – Arabic Text
+### 3. Arabic News Text Classification
 
-**Task:** Text Classification
+This project classifies Arabic news articles into 7 categories using TF-IDF with Logistic Regression and Linear SVM.
 
-For the Arabic part, we selected the Algerian Arabic Sentiment Analysis dataset. It allows us to work with Arabic dialect and explore how machine learning can understand and classify opinions expressed in Arabic text.
+#### Dataset
 
-We will apply suitable Arabic text preprocessing techniques before training our models.
+I used the [Sanad-AlKhaleej](https://www.kaggle.com/datasets/haithemhermessi/sanad-dataset) dataset from Kaggle. The original files were in many folders, so I put them all in one CSV file called `Sanad-AlKhaleej.csv` with two columns: `text` and `category`.
 
-**Models:**
+- 45,500 articles, 6,500 per category
+- Categories: Culture, Finance, Medical, Politics, Religion, Sports, Tech
+- 15 duplicate articles were removed, leaving 45,485
 
-- Logistic Regression
-- Linear SVM
+#### Project Steps
 
-**Evaluation:**
+1. Load the data and check missing values and duplicates
+2. Clean the text:
+   - remove HTML tags, links and emails
+   - remove diacritics and Tatweel
+   - remove punctuation and numbers
+   - normalize Arabic letters (إأآٱ to ا, ى to ي, ة to ه)
+   - convert English letters to lowercase
+   - remove Arabic stopwords (NLTK)
+3. Split the data: 70% train, 15% validation, 15% test (stratified)
+4. Choose the TF-IDF settings on the validation data
+5. Tune C for both models on the validation data
+6. Check for overfitting
+7. Test both models one time on the test data
+8. Save the models and predict new text
 
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
+#### Final Settings
+
+| Setting             | Value                         |
+| ------------------- | ----------------------------- |
+| TF-IDF              | single words, 50,000 features |
+| Logistic Regression | C = 10                        |
+| Linear SVM          | C = 1                         |
+
+#### Results
+
+| Model               | Accuracy | Precision | Recall | F1-score |
+| ------------------- | -------- | --------- | ------ | -------- |
+| Logistic Regression | 0.9805   | 0.9805    | 0.9805 | 0.9805   |
+| Linear SVM          | 0.9824   | 0.9824    | 0.9824 | 0.9824   |
+
+The Linear SVM is slightly better, but the difference is only about 13 articles out of 6,823, so the two models are almost the same.
+
+**Overfitting:** The training accuracy is about 99.9% and the validation accuracy is about 98%, a gap of about 2 points. The test accuracy is close to the validation accuracy, so the overfitting is small.
+
+**Mistakes:** Both models mix up Religion and Culture the most, then Tech and Medical. Sports is the easiest category (F1 about 0.995).
+
+#### Files
+
+| File                      | Description                                         |
+| ------------------------- | --------------------------------------------------- |
+| `Arabic-Text-Model.ipynb` | The full notebook                                   |
+| `Sanad-AlKhaleej.csv`     | The dataset (not included, download it from Kaggle) |
+| `tfidf_vectorizer.joblib` | Saved TF-IDF vectorizer                             |
+| `logreg.joblib`           | Saved Logistic Regression model                     |
+| `linear_svm.joblib`       | Saved Linear SVM model                              |
+
+#### Predict New Text
+
+Use the `predict_text` function from Step 11 of the notebook. It cleans the sentence the same way as the training data and prints the prediction of both models. If the text has no known words (for example `12345 !!!`), it says it cannot predict.
+
+#### Limits
+
+- The data comes from one newspaper, and the topics are easy to separate by vocabulary, so the results may be lower on harder data.
+- I did not use stemming, because Arabic stemmers are slow and often cut words in the wrong place, and the accuracy is already about 98% without it.
+- I tried word pairs (1,2), but they did not improve the validation accuracy, so I kept single words.
 
 ### 4. Flowers Recognition – Image Data
 
@@ -157,4 +206,3 @@ Machine-Learning-Project/
 │
 └── README.md
 ```
-
