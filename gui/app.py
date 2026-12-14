@@ -139,11 +139,13 @@ def clean_arabic(text):
         from nltk.corpus import stopwords
         nltk.download("stopwords", quiet=True)
         _ar["stop"] = {normalize_letters(w) for w in stopwords.words("arabic")}
+
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"https?://\S+|www\.\S+", " ", text)
     text = re.sub(r"\S+@\S+", " ", text)
     text = re.sub(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]", "", text)
     text = re.sub(r"[\W\d_]+", " ", text)
+    text = re.sub(r"[A-Za-z]+", " ", text)
     text = normalize_letters(text)
     text = text.lower()
     words = [w for w in text.split() if w not in _ar["stop"]]
