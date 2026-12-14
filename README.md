@@ -1,25 +1,25 @@
 # Machine Learning Project
 
-We built this project for our machine learning course to explore how the same basic ideas work across very different kinds of data. One model estimates insurance costs from numbers, another recognizes flowers in photos, and two text classifiers work with English SMS messages and Arabic news.
+This project brings together four machine learning experiments and a small desktop app for trying them out. We wanted to see how different kinds of data call for different approaches: numbers for insurance costs, pixels for flower photos, and words for English messages and Arabic news.
 
-We kept the experiments in notebooks so it is easy to follow how we explored the data, prepared it, and compared models. We also made a desktop app that loads the saved models, which means you can try a prediction without rerunning the training work.
+The notebooks show how each model was built and evaluated. The desktop app loads the saved models, so you can enter a sample and get a prediction without running the training notebooks.
 
 > **Project report:** The detailed, designed report is available at [`report/Machine_Learning_Project_Report.pdf`](report/Machine_Learning_Project_Report.pdf). It includes the dataset details, preprocessing, model tuning, test results, confusion matrices and regression plots, GUI screenshots, and team contributions. The original screenshots are also kept in [`report/Screenshots/`](report/Screenshots/).
 
 ## What the project can do
 
-| Part | Example input | Prediction | Models |
-| --- | --- | --- | --- |
-| **A — Numerical** | Age, sex, BMI, children, smoking status, and region | Estimated insurance charges in dollars | Linear Regression and KNN regression |
-| **B — Images** | A flower photo | Daisy, dandelion, rose, sunflower, or tulip | Logistic Regression, KNN, and K-Means with a learned cluster-to-flower mapping |
-| **C — English text** | An SMS message | Spam or ham (ordinary message) | Logistic Regression, Linear SVM, a from-scratch Logistic Regression, and a stacking ensemble |
-| **C — Arabic text** | Arabic news text | Culture, Finance, Medical, Politics, Religion, Sports, or Tech | Logistic Regression and Linear SVM |
+| Part                 | Example input                                       | Prediction                                                     | Models                                                                                       |
+| -------------------- | --------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **A — Numerical**    | Age, sex, BMI, children, smoking status, and region | Estimated insurance charges in dollars                         | Linear Regression and KNN regression                                                         |
+| **B — Images**       | A flower photo                                      | Daisy, dandelion, rose, sunflower, or tulip                    | Logistic Regression, KNN, and K-Means with a learned cluster-to-flower mapping               |
+| **C — English text** | An SMS message                                      | Spam or ham (ordinary message)                                 | Logistic Regression, Linear SVM, a from-scratch Logistic Regression, and a stacking ensemble |
+| **C — Arabic text**  | Arabic news text                                    | Culture, Finance, Medical, Politics, Religion, Sports, or Tech | Logistic Regression and Linear SVM                                                           |
 
-We made these models to learn and compare approaches. They can be wrong, especially when they see examples that differ from their training data, so treat their predictions as demonstrations rather than advice or guarantees.
+These are course experiments and learning tools. Predictions depend on the data used to train the models and should not be treated as professional advice or guaranteed results.
 
 ## Run the desktop app
 
-To try the app, open a terminal in this folder and create a virtual environment. Use a Python version that works with the packages pinned in `requirements.txt`, then install them:
+Use a Python version compatible with the pinned packages in `requirements.txt`. From the repository root, create a virtual environment and install the project dependencies:
 
 ```powershell
 python -m venv .venv
@@ -27,7 +27,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-With the environment active, launch the app:
+Then start the app:
 
 ```powershell
 python gui/app.py
@@ -35,17 +35,17 @@ python gui/app.py
 
 On macOS or Linux, activate the environment with `source .venv/bin/activate` instead. Tkinter is included with many Python installations; some Linux distributions package it separately, so install the matching system Tk package if the app reports that Tkinter is missing.
 
-When the app opens, choose one of its three screens:
+The app has three main screens:
 
 - **Numerical model:** Enter a person's profile and compare the Linear Regression and KNN charge estimates.
 - **Image model:** Upload a JPG, JPEG, PNG, or BMP flower photo, or select a random saved test image. The app displays the three model predictions; the random test option also shows the known class.
 - **Text model:** Choose English to check an SMS message for spam, or Arabic to classify a news passage. English returns the stacking model's label and spam score. Arabic returns the predictions from both classifiers.
 
-The first text prediction may take a little longer: the app fetches the NLTK language resources it needs. That first download requires an internet connection. NLTK itself is already installed with `requirements.txt`.
+The app downloads the NLTK language resources it uses on first run, so an internet connection may be needed the first time you classify text. NLTK itself is already included in `requirements.txt`.
 
 ## Explore the notebooks
 
-If you want to see how the models were made, open the notebooks below in Jupyter Notebook or JupyterLab after installing the dependencies:
+The notebooks contain the analysis and model experiments for each task. Open them from Jupyter Notebook or JupyterLab after installing the dependencies:
 
 - [`part_a_numerical/part_a_numerical.ipynb`](part_a_numerical/part_a_numerical.ipynb) — insurance cost regression
 - [`part_b_images/part_b_images.ipynb`](part_b_images/part_b_images.ipynb) — flower image classification and clustering
@@ -58,80 +58,80 @@ Start Jupyter from the project root with:
 jupyter notebook
 ```
 
-Across the notebooks, we follow the same practical routine: first we look at the data, then prepare it for a model, and split it into training, validation, and test sets. We use the validation set to compare settings and save the test set for one final check. Keeping that last set separate gives us a fairer picture of how the models handle data they did not train on.
+Each experiment follows the same broad pattern: inspect the data, clean or transform it, split it into training, validation, and test data, choose model settings with validation data, then evaluate the selected model on the held-out test set. The test set is the final check; it should not be used to choose hyperparameters.
 
 ## Part A — Insurance cost regression
 
-For Part A, we use the Medical Insurance Cost dataset to estimate the `charges` amount from six details about a person: age, sex, BMI, number of children, smoking status, and region. The CSV in this repository has **1,338 records**. The data came from the [Medical Insurance Cost dataset on Kaggle](https://www.kaggle.com/datasets/mosapabdelghany/medical-insurance-cost-dataset).
+The numerical experiment predicts the `charges` column in the Medical Insurance Cost dataset. The local CSV has **1,338 records** and six input fields: age, sex, BMI, number of children, smoker status, and region. The dataset source is the [Medical Insurance Cost dataset on Kaggle](https://www.kaggle.com/datasets/mosapabdelghany/medical-insurance-cost-dataset).
 
-Before fitting the models, we fill any missing numeric values with the median and scale those columns. For categories such as region, we fill missing entries with the most common value and use one-hot encoding. The result is **11 numeric features** for each record. We use 936 records for training, 201 for validation, and 201 for the final test.
+Numeric inputs are median-imputed and standardized. Categorical inputs are filled with the most frequent value and one-hot encoded. Together, these transformations produce **11 model features**. The data is split into 936 training, 201 validation, and 201 test records.
 
-We compare Linear Regression, which fits a straight-line relationship, with KNN regression, which estimates a charge from nearby examples. For KNN, we try neighbor counts from 3 to 21 and keep **k = 5**, the setting with the lowest validation RMSE. Here is how both models did on the held-out test records:
+The notebook compares ordinary Linear Regression with KNN regression. It tries KNN values from 3 through 21 and chooses **k = 5** because that setting has the lowest validation RMSE. On the test set:
 
-| Model | MAE ↓ | RMSE ↓ | R² ↑ |
-| --- | ---: | ---: | ---: |
-| Linear Regression | $4,130.45 | $5,586.17 | 0.7951 |
-| KNN (k = 5) | **$3,602.93** | 5,840.41 | 0.7760 |
+| Model             |         MAE ↓ |    RMSE ↓ |   R² ↑ |
+| ----------------- | ------------: | --------: | -----: |
+| Linear Regression |     $4,130.45 | $5,586.17 | 0.7951 |
+| KNN (k = 5)       | **$3,602.93** |  5,840.41 | 0.7760 |
 
 KNN is closer on a typical case by MAE, while Linear Regression has the lower RMSE and slightly higher R². The notebook includes a predicted-versus-actual plot for each model. Both can make sizeable errors, especially on expensive cases that are less common in the data.
 
 ## Part B — Flower image classification
 
-Part B asks a simple question: can a model tell which of five flowers appears in a photo? Our labels are **daisy, dandelion, rose, sunflower, and tulip**. The local image folders contain **4,317 photos** from the [Flowers Recognition dataset on Kaggle](https://www.kaggle.com/alxmamaev/flowers-recognition).
+The image experiment recognizes five flower classes: **daisy, dandelion, rose, sunflower, and tulip**. The local folder contains **4,317 images** from the [Flowers Recognition dataset on Kaggle](https://www.kaggle.com/alxmamaev/flowers-recognition).
 
 Original image dimensions vary. In this repository they range from 134 to 1,024 pixels wide and 80 to 442 pixels high. Each image is converted to RGB and resized to **128 × 128 pixels**. The notebook extracts 1,812 features per image: 1,764 HOG shape and edge features, plus 48 color histogram values. StandardScaler and PCA are fitted on training images; PCA keeps 95% of the variance and reduces the representation to **457 features**.
 
-We keep the class mix similar in each split: 3,021 images for training, 648 for validation, and 648 for testing. We compare six regularization values for Logistic Regression and ten neighbor counts for KNN, then choose **C = 0.001** and **k = 9** based on validation accuracy. K-Means groups photos without seeing their labels, so after clustering we name each cluster using its most common flower in the training set. We use five clusters, 10 initializations, and a fixed random seed.
+The stratified split contains 3,021 training, 648 validation, and 648 test images. Logistic Regression tests C values from 0.001 to 100; KNN tests neighbor counts from 1 to 21. The notebook selects **C = 0.001** for Logistic Regression and **k = 9** for KNN using validation accuracy. K-Means uses five clusters, 10 initializations, and a fixed random seed. Since K-Means does not learn from flower labels, each cluster is matched to its most common flower label in the training set before test evaluation.
 
-| Model | Test accuracy | Macro F1 |
-| --- | ---: | ---: |
-| Logistic Regression | **54.63%** | 0.53 |
-| KNN (k = 9) | 39.97% | 0.36 |
-| K-Means | 30.86% | 0.30 |
+| Model               | Test accuracy | Macro F1 |
+| ------------------- | ------------: | -------: |
+| Logistic Regression |    **54.63%** |     0.53 |
+| KNN (k = 9)         |        39.97% |     0.36 |
+| K-Means             |        30.86% |     0.30 |
 
-Logistic Regression is the strongest of the three on this test set. K-Means has a silhouette score of just **0.0234**, a sign that its groups overlap heavily. The confusion matrices in the [PDF report](report/Machine_Learning_Project_Report.pdf) show the specific mix-ups: daisies are often mistaken for other flowers, and KNN misses many roses.
+Logistic Regression performs best overall, while the test silhouette score for K-Means is only **0.0234**, indicating that its clusters are not well separated. The confusion matrices in the [PDF report](report/Machine_Learning_Project_Report.pdf) show common flower mix-ups. For example, the classifiers often confuse daisies with other flowers, and KNN has particular difficulty recognizing roses.
 
 ## Part C — Text classification
 
-Part C looks at two kinds of text: short English messages and longer Arabic news articles. In both cases, we use TF-IDF to turn words into numbers a model can work with, but we clean the languages differently and predict different labels.
+Part C contains two separate text tasks. Both turn text into weighted features with TF-IDF, but they use different cleaning steps and labels.
 
 ### English SMS spam detection
 
-For the English task, we use the [SMS Spam Collection from the UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/228/sms+spam+collection). There are 5,572 messages in the original file. We remove 403 exact duplicates to avoid seeing the same message in both training and testing, leaving **5,169 messages**: 4,516 ham and 653 spam. The stratified split gives us 3,618 training, 775 validation, and 776 test messages.
+The English project uses the [SMS Spam Collection from the UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/228/sms+spam+collection). The local file has 5,572 messages. After removing 403 exact duplicates, the notebook works with **5,169 messages**: 4,516 ham and 653 spam. A stratified split gives 3,618 training, 775 validation, and 776 test messages.
 
-We lowercase each message, remove any HTML, split it into words, drop common stopwords and one-letter tokens, and reduce words to their dictionary form (lemmatization). TF-IDF then represents single words and two-word phrases. It ignores terms appearing in fewer than two messages and keeps at most 5,000 features; the final vocabulary has **4,973 features**.
+Text is lowercased, HTML is removed, words are tokenized, stopwords and one-character tokens are filtered out, and the remaining words are lemmatized. TF-IDF uses unigrams and bigrams, ignores terms found in fewer than two messages, and keeps at most 5,000 features. The learned vocabulary contains **4,973 features**.
 
-We try several C values (0.01 through 10,000) and choose the one with the best **spam F1 on validation data**. We use F1 because spam is the smaller class, and accuracy alone can hide messages the model fails to catch. Alongside the standard models, the notebook includes a small from-scratch Logistic Regression implementation and a five-fold stacking ensemble. The app uses that ensemble for its English predictions.
+The notebook tries C values from 0.01 to 10,000 and selects the best setting by **spam-class F1 on the validation set**, which is useful when spam is the smaller class. It also implements Logistic Regression from scratch and combines Logistic Regression and Linear SVM in a five-fold stacking model. The saved model used by the GUI is this stacking ensemble.
 
-| Model | Test accuracy | Spam precision | Spam recall | Spam F1 |
-| --- | ---: | ---: | ---: | ---: |
-| Scikit-learn Logistic Regression | **99.23%** | 1.0000 | **0.9388** | **0.9684** |
-| Linear SVM | 98.84% | 1.0000 | 0.9082 | 0.9519 |
-| Logistic Regression (from scratch) | 98.58% | 1.0000 | 0.8878 | 0.9405 |
-| Stacking ensemble (used by GUI) | 98.97% | 0.9787 | 0.9388 | 0.9583 |
+| Model                              | Test accuracy | Spam precision | Spam recall |    Spam F1 |
+| ---------------------------------- | ------------: | -------------: | ----------: | ---------: |
+| Scikit-learn Logistic Regression   |    **99.23%** |         1.0000 |  **0.9388** | **0.9684** |
+| Linear SVM                         |        98.84% |         1.0000 |      0.9082 |     0.9519 |
+| Logistic Regression (from scratch) |        98.58% |         1.0000 |      0.8878 |     0.9405 |
+| Stacking ensemble (used by GUI)    |        98.97% |         0.9787 |      0.9388 |     0.9583 |
 
-All four models are very good at recognizing ordinary messages, but each misses some spam. The report shows the confusion matrices and per-class precision, recall, and F1 so you can see those mistakes model by model.
+Ham messages are recognized very reliably, but some spam messages are missed. The full report includes confusion matrices and precision, recall, and F1 for both classes for each model.
 
 ### Arabic news topic classification
 
-For Arabic news, we use [Sanad-AlKhaleej from Kaggle](https://www.kaggle.com/datasets/haithemhermessi/sanad-dataset). It has seven topics and starts with 45,500 articles, or 6,500 per topic. We remove 15 repeated article texts, leaving **45,485 articles**. The stratified split contains 31,839 training, 6,823 validation, and 6,823 test articles.
+The Arabic experiment uses the [Sanad-AlKhaleej dataset on Kaggle](https://www.kaggle.com/datasets/haithemhermessi/sanad-dataset). It starts with 45,500 articles, balanced at 6,500 per topic. After removing 15 duplicate article texts, **45,485 articles** remain. The stratified split contains 31,839 training, 6,823 validation, and 6,823 test articles.
 
-We clean the articles by removing markup, links, email addresses, diacritics, Tatweel, punctuation, and numbers. We also standardize common Arabic letter variants and remove frequent Arabic stopwords. TF-IDF uses single words, with a vocabulary capped at 50,000 features. We compare word and word-pair settings on validation data, then settle on single words. Validation selects **C = 10** for Logistic Regression and **C = 1** for Linear SVM.
+Cleaning removes markup, links, emails, diacritics, Tatweel, punctuation, and numbers; it also normalizes common Arabic letter variants and removes Arabic stopwords. TF-IDF uses single words and up to 50,000 features. Candidate n-gram ranges and vocabulary limits were compared on validation data. The selected Logistic Regression model uses **C = 10**, and the Linear SVM uses **C = 1**.
 
 The executed notebook reports:
 
-| Model | Test accuracy | Macro F1 |
-| --- | ---: | ---: |
-| Logistic Regression | 98.07% | 0.981 |
-| Linear SVM | **98.24%** | **0.982** |
+| Model               | Test accuracy |  Macro F1 |
+| ------------------- | ------------: | --------: |
+| Logistic Regression |        98.07% |     0.981 |
+| Linear SVM          |    **98.24%** | **0.982** |
 
-Both models find Sports easiest to recognize. Their most common mix-ups involve Culture and Religion. These results come from one particular test split; articles from other publishers or written in a different style may be harder to classify.
+Sports is the easiest topic for both models. Culture and Religion account for more of their remaining mix-ups. These scores describe the notebook's test split and should not be assumed to carry over to different publishers or writing styles.
 
 > **Saved Arabic model note:** The Arabic scores above come from the executed notebook. When checked against the notebook's stated split, the Arabic model files currently saved under `models/part_c/Arabic_Model/` produced lower accuracy (96.31% for Logistic Regression and 96.56% for Linear SVM). This means the saved files do not currently reproduce the notebook results. The report calls out this mismatch; regenerate and reconcile those artifacts before treating them as the notebook's final models.
 
 ## The desktop app's input pipeline
 
-When you ask the app for a prediction, it prepares your input using the steps expected by the saved model:
+The app prepares new inputs in the same general way as the project models were trained:
 
 - **Insurance:** The six entered values are arranged into one record, transformed by the saved preprocessing pipeline, then passed to both regressors. Predictions are shown in dollars.
 - **Flowers:** An uploaded image is converted to RGB and resized to 128 × 128. The app extracts HOG and color histogram features, applies the saved scaler/PCA pipeline, and gets predictions from Logistic Regression, KNN, and K-Means. Cluster IDs are translated into flower names using the saved mapping.
@@ -168,20 +168,20 @@ The app loads model files from `models/` using paths relative to `gui/app.py`. I
 
 ## Team contributions
 
-| Team member | Project contribution |
-| --- | --- |
-| Peter Nemr | Part B — flower image model (shared with Fady Osama) |
-| Fady Osama | Part B — flower image model (shared with Peter Nemr) |
-| Abanoub Bassem | Part C — Arabic text model |
-| Jan George | Part C — English text model |
-| Gameel Ibrahem | Part A — numerical model (shared with Martin George) |
-| Martin George | Part A — numerical model (shared with Gameel Ibrahem) |
+| Team member    | Project contribution        |
+| -------------- | --------------------------- |
+| Peter Nemr     | Part B — flower image model |
+| Fady Osama     | Part B — flower image model |
+| Abanoub Bassem | Part C — Arabic text model  |
+| Jan George     | Part C — English text model |
+| Gameel Ibrahem | Part A — numerical model    |
+| Martin George  | Part A — numerical model    |
 
 ## Dependencies and report generation
 
-The packages we use are listed in [`requirements.txt`](requirements.txt): NumPy and pandas for working with data, scikit-learn for model training, OpenCV and scikit-image for photos, NLTK for text, and Jupyter and plotting tools for the notebooks. Tkinter usually comes with Python, so it is not installed through pip.
+The pinned project packages are listed in [`requirements.txt`](requirements.txt). They include NumPy and pandas for data work, scikit-learn for the models, OpenCV and scikit-image for image processing, NLTK for text preparation, Pillow for image display, and Jupyter and plotting packages for notebook work. Tkinter is part of Python on many systems, rather than a pip package.
 
-We have included the finished PDF. If you change the notebooks and want to rebuild the report, install ReportLab and run the script from the project folder:
+The finished PDF is already included. To regenerate it from the executed notebooks, install ReportLab and run the report script from the repository root:
 
 ```powershell
 python -m pip install reportlab
@@ -190,6 +190,6 @@ python report/build_report.py
 
 ## A few practical notes
 
-- The saved models use Joblib. Only load files from a source you trust, and keep to compatible Python and scikit-learn versions. We pin scikit-learn in `requirements.txt` because the saved files depend on it.
-- Scores can change if the dataset or preprocessing changes. The report records the data splits and metrics for the experiments in this repository.
-- Each public dataset has its own terms. Please check them before sharing the data or using it beyond this course project.
+- Saved models use Joblib. Load only model files you trust, and use compatible Python and scikit-learn versions; `requirements.txt` pins scikit-learn to the version used for the saved files.
+- Notebook data splits and reported results depend on the exact dataset version and preprocessing steps. The report records the specific split sizes and metrics used here.
+- Public dataset pages include their own terms and licensing details. Check those terms before redistributing the datasets or using them outside this course project.
