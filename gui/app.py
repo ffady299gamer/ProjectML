@@ -110,14 +110,37 @@ def clean_english(text):
     words = [t["lem"].lemmatize(w) for w in words]
     return " ".join(words)
 
+def validate_english(text, tfidf):
+    text = text.strip()
+    if not text:
+        return None, "Please enter a message."
+    
+    if any(ch.isalpha() and not ch.isascii() for ch in text):
+        return None, "Only English messages are supported."
+
+    if any(ch.isdigit() for ch in text):
+        return None, "Numbers are not allowed."
+
+    cleaned = clean_english(text)
+    if not cleaned:
+        return None, "Please enter an English message, not only numbers or symbols."
+
+    X = tfidf.transform([cleaned])
+    if X.nnz == 0:
+        return None, "The message has no words the model recognizes."
+
+    return X, ""
 
 def predict_english(text):
     tfidf = load("en_tfidf", "part_c", "English_Model", "tfidf.joblib")
     model = load("en_model", "part_c", "English_Model", "model.joblib")
-    X = tfidf.transform([clean_english(text)])
+    X, error = validate_english(text, tfidf)
+    if X is None:
+        return {"Invalid input": error}
+
     prob = model.predict_proba(X)[0, 1]
     label = "SPAM" if model.predict(X)[0] == 1 else "HAM (not spam)"
-    return {"Stacking (LR + SVM)": f"{label}  ({prob:.0%} spam)"}
+    return {"Stacking (LR + SVM)": f"{label} ({prob:.0%} spam)"}
 
 
 # =====================================================
